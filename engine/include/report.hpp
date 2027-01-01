@@ -1,3 +1,5 @@
+/// @file report.hpp
+/// @brief Turns a result into JSON and an account value file.
 #pragma once
 #include <string>
 #include <vector>

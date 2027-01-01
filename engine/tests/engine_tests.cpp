@@ -1,4 +1,5 @@
-// Small hand-worked cases. Every expected number below can be checked with a calculator.
+/// @file engine_tests.cpp
+/// @brief Small hand-worked cases. Every expected number below can be checked with a calculator.
 #include <cmath>
 #include <functional>
 #include <iostream>

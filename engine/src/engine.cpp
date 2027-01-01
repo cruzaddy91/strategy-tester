@@ -1,3 +1,5 @@
+/// @file engine.cpp
+/// @brief Input checks, fills, costs and the summary numbers.
 #include "engine.hpp"
 
 #include <algorithm>

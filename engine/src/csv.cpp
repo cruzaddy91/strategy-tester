@@ -1,3 +1,5 @@
+/// @file csv.cpp
+/// @brief Strict CSV parsing. Every error names the file and line.
 #include "csv.hpp"
 
 #include <array>

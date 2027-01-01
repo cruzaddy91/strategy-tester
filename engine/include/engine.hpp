@@ -1,4 +1,5 @@
-// The replay engine. Decisions are made at the close of one bar and filled at the open of the next.
+/// @file engine.hpp
+/// @brief The replay engine. Decisions are made at the close of one bar and filled at the open of the next.
 #pragma once
 #include <cstdint>
 #include <vector>
