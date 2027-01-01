@@ -19,3 +19,17 @@ jobs:
           uv sync --locked
           uv run ruff check .
           uv run pytest -q
+  cpp-safety:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Static analysis
+        run: |
+          cmake -S engine -B build -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+          clang-tidy --version
+          clang-tidy -p build engine/src/*.cpp
+      - name: Tests under memory and undefined behavior checks
+        run: |
+          cmake -S engine -B build-san -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all"
+          cmake --build build-san -j
+          ctest --test-dir build-san --output-on-failure
