@@ -1,0 +1,8 @@
+# CERT covers safety rules, bugprone and the analyzer cover likely defects.
+Checks: >
+  -*,cert-*,bugprone-*,clang-analyzer-*,performance-*,
+  cppcoreguidelines-init-variables,cppcoreguidelines-pro-type-cstyle-cast,
+  cppcoreguidelines-slicing,misc-const-correctness,
+  -bugprone-easily-swappable-parameters
+WarningsAsErrors: '*'
+HeaderFilterRegex: 'engine/include/.*'

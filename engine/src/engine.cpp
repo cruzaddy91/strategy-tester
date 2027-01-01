@@ -18,7 +18,7 @@ void check(const std::vector<Bar>& bars, const std::vector<double>& targets, con
   for (std::size_t i = 0; i < bars.size(); ++i) {
     const Bar& b = bars[i];
     const std::string where = " at row " + std::to_string(i + 1);
-    for (double price : {b.open, b.high, b.low, b.close})
+    for (const double price : {b.open, b.high, b.low, b.close})
       if (!std::isfinite(price) || price <= 0) throw std::invalid_argument("bad price" + where);
     if (b.high < std::max(b.open, b.close) || b.low > std::min(b.open, b.close))
       throw std::invalid_argument("high or low does not contain the open and close" + where);
@@ -88,14 +88,14 @@ Result run(const std::vector<Bar>& bars, const std::vector<double>& targets, con
   double sum = 0, previous = 1.0;
   std::vector<double> returns;
   returns.reserve(out.equity.size());
-  for (double value : out.equity) {
+  for (const double value : out.equity) {
     returns.push_back(value / previous - 1.0);
     sum += returns.back();
     previous = value;
   }
   const double mean = sum / n;
   double squares = 0;
-  for (double r : returns) squares += (r - mean) * (r - mean);
+  for (const double r : returns) squares += (r - mean) * (r - mean);
   const double deviation = std::sqrt(squares / (n - 1));
   out.sharpe = deviation > 0 ? mean / deviation * std::sqrt(bars_per_year) : 0.0;
   return out;
