@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- One `VERSION` file, with the version and commit built into the program and every report
 - Static analysis (CERT and defect rules) and sanitizer runs on every push
 
 ## 0.1.0, 2027-01-01

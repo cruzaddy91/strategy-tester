@@ -1,3 +1,5 @@
+/// @file report.cpp
+/// @brief Output formats. Each report names the version that made it.
 #include "report.hpp"
 
 #include <fstream>
@@ -5,11 +7,14 @@
 #include <sstream>
 #include <stdexcept>
 
+#include "version.hpp"
+
 namespace tester {
 
 std::string to_json(const Result& r, const Costs& c, const std::vector<Bar>& bars) {
   std::ostringstream o;
-  o << std::setprecision(12) << "{\"bars\": " << bars.size() << ", \"first_time\": " << bars.front().time
+  o << std::setprecision(12) << "{\"version\": \"" << kVersion
+    << "\", \"commit\": \"" << kCommit << "\", \"bars\": " << bars.size() << ", \"first_time\": " << bars.front().time
     << ", \"last_time\": " << bars.back().time << ", \"fee_bps\": " << c.fee_bps
     << ", \"slippage_bps\": " << c.slippage_bps << ", \"total_return\": " << r.total_return
     << ", \"max_drawdown\": " << r.max_drawdown << ", \"sharpe\": " << r.sharpe

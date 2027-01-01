@@ -1,4 +1,5 @@
-// Small hand-worked cases. Every expected number below can be checked with a calculator.
+/// @file engine_tests.cpp
+/// @brief Small hand-worked cases. Every expected number below can be checked with a calculator.
 #include <cmath>
 #include <functional>
 #include <iostream>
@@ -7,6 +8,8 @@
 #include <vector>
 
 #include "engine.hpp"
+#include "report.hpp"
+#include "version.hpp"
 
 using tester::Bar;
 using tester::Costs;
@@ -108,6 +111,11 @@ int main() {
   bad = p;
   bad[1].open = 0;
   throws("a zero price", [&] { run(bad, {0, 0, 0, 0}, free_trading, 8760); });
+
+  // Every report must say which version made it.
+  const auto report = tester::to_json(a, {10, 5}, p);
+  const auto stamp = "\"version\": \"" + std::string(tester::kVersion) + "\"";
+  near("report carries the version", report.find(stamp) != std::string::npos, 1);
 
   std::cout << checks << " checks, " << failures << " failed\n";
   return failures ? 1 : 0;

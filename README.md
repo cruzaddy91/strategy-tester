@@ -91,6 +91,7 @@ flowchart LR
 | `ml/src/models` | Strategies, tuning, selection and the final score |
 | `ml/src/monitor` | Check for a model going stale |
 | `reports/` | Results as JSON |
+| `VERSION` | The one version number, built into the program. Run `build/strategy_tester --version` to see it with the exact commit |
 
 ---
 

@@ -1,3 +1,5 @@
+/// @file csv.hpp
+/// @brief Reads price and target files, and stops on anything malformed.
 #pragma once
 #include <string>
 #include <vector>

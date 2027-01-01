@@ -1,3 +1,5 @@
+/// @file main.cpp
+/// @brief Command line entry point.
 #include <exception>
 #include <iostream>
 #include <map>
@@ -7,11 +9,17 @@
 #include "csv.hpp"
 #include "engine.hpp"
 #include "report.hpp"
+#include "version.hpp"
 
 int main(int argc, char** argv) {
   const std::string usage =
       "usage: strategy_tester --prices FILE --targets FILE [--equity FILE]\n"
-      "                       [--fee-bps 10] [--slippage-bps 5] [--bars-per-year 8760]\n";
+      "                       [--fee-bps 10] [--slippage-bps 5] [--bars-per-year 8760]\n"
+      "       strategy_tester --version\n";
+  if (argc == 2 && std::string(argv[1]) == "--version") {
+    std::cout << tester::kIdent.substr(4) << '\n';
+    return 0;
+  }
   std::map<std::string, std::string> args{{"--prices", ""},       {"--targets", ""},
                                           {"--equity", ""},       {"--fee-bps", "10"},
                                           {"--slippage-bps", "5"}, {"--bars-per-year", "8760"}};

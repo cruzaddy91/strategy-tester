@@ -7,6 +7,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Version numbers agree
+        run: |
+          grep -qx "version = \"$(cat VERSION)\"" ml/pyproject.toml
+          if [ "$GITHUB_REF_TYPE" = tag ]; then [ "$GITHUB_REF_NAME" = "v$(cat VERSION)" ]; fi
       - name: Build and test the C++ engine
         run: |
           cmake -S engine -B build
