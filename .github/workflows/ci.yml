@@ -1,0 +1,21 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test the C++ engine
+        run: |
+          cmake -S engine -B build
+          cmake --build build -j
+          ctest --test-dir build --output-on-failure
+      - uses: astral-sh/setup-uv@v6
+      - name: Lint and test the Python side
+        working-directory: ml
+        run: |
+          uv sync --locked
+          uv run ruff check .
+          uv run pytest -q

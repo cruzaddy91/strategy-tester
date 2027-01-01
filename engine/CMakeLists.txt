@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.20)
+project(strategy_tester LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+add_compile_options(-Wall -Wextra -Wpedantic -Wconversion -Werror)
+
+add_library(tester src/csv.cpp src/engine.cpp src/report.cpp)
+target_include_directories(tester PUBLIC include)
+
+add_executable(strategy_tester src/main.cpp)
+target_link_libraries(strategy_tester PRIVATE tester)
+
+enable_testing()
+add_executable(engine_tests tests/engine_tests.cpp)
+target_link_libraries(engine_tests PRIVATE tester)
+add_test(NAME engine_tests COMMAND engine_tests)
