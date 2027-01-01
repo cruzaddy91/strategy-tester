@@ -40,6 +40,7 @@ double to_number(std::string_view s, const std::string& path, std::size_t line) 
     const double v = std::stod(std::string(s), &used);
     if (used == s.size()) return v;
   } catch (const std::exception&) {
+    fail(path, line, "value is not a number");
   }
   fail(path, line, "value is not a number");
 }
