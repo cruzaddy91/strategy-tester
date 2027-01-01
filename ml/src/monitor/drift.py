@@ -1,7 +1,11 @@
 """Check whether a model is going stale.
 
-Rule, set before looking at any result. Retrain when two or more inputs have shifted strongly, or when
-90 days of direction calls are right less than half the time.
+Retrain when two or more inputs have shifted further than in any earlier quarter, or when 90 days of
+direction calls are right less than half the time.
+
+The first version used the textbook cutoff of 0.25 for every input. It fired in all 28 quarters from 2018
+to 2024, because slow inputs such as a 50-day average always look different over 90 days. Each input is
+now measured against its own history.
 
 usage: python -m monitor.drift
 """
@@ -15,7 +19,8 @@ from data.bars import ROOT, load
 from features.build import features, label
 from models.candidates import MODELS, before
 
-SHIFT_LIMIT, INPUTS_LIMIT, ACCURACY_LIMIT, RECENT_DAYS = 0.25, 2, 0.50, 90
+INPUTS_LIMIT, ACCURACY_LIMIT, RECENT_DAYS = 2, 0.50, 90
+FIRST_QUARTER = "2016-01-01"  # leaves a year of data before the first comparison
 CLOCK = ["hour_sin", "hour_cos", "weekend"]  # the calendar cannot drift
 
 
@@ -27,8 +32,26 @@ def shift(old: pd.Series, new: pd.Series, bins: int = 10) -> float:
     return float(((b - a) * np.log(b / a)).sum())
 
 
-def verdict(shifts: dict, accuracy: float) -> dict:
-    moved = sorted(k for k, v in shifts.items() if v > SHIFT_LIMIT)
+def past_shifts(x: pd.DataFrame, end: pd.Timestamp) -> pd.DataFrame:
+    """Shift of every input in each full quarter before `end`, against all data before that quarter."""
+    rows = {}
+    for start in pd.date_range(pd.Timestamp(FIRST_QUARTER, tz="UTC"), end, freq="QS"):
+        stop = start + pd.Timedelta(days=RECENT_DAYS)
+        if stop <= end:
+            old, new = x[x.index < start], x[(x.index >= start) & (x.index < stop)]
+            rows[start] = {c: shift(old[c], new[c]) for c in x}
+    return pd.DataFrame(rows).T
+
+
+def quarters_flagged(past: pd.DataFrame, first: str) -> tuple[int, int]:
+    """How often the input rule would have fired, each quarter judged only by the quarters before it."""
+    limits = past.cummax().shift(1)
+    fired = ((past > limits).sum(axis=1) >= INPUTS_LIMIT)[first:]
+    return int(fired.sum()), len(fired)
+
+
+def verdict(shifts: dict, limits: dict, accuracy: float) -> dict:
+    moved = sorted(k for k, v in shifts.items() if v > limits[k])
     return {"shifted_inputs": moved, "accuracy": accuracy,
             "retrain": len(moved) >= INPUTS_LIMIT or accuracy < ACCURACY_LIMIT}
 
@@ -45,9 +68,14 @@ if __name__ == "__main__":
     fit = usable & before(bars.index, start)
     recent = usable & (bars.index >= bars.index[-1] - pd.Timedelta(days=RECENT_DAYS))
     model = MODELS[name][0](*settings).fit(x[fit], (y > 0)[fit])
-    shifts = {c: round(shift(x.loc[fit, c], x.loc[recent, c]), 3) for c in x if c not in CLOCK}
+    inputs = x.drop(columns=CLOCK).dropna()
+    past = past_shifts(inputs, start)
+    shifts = {c: round(shift(x.loc[fit, c], x.loc[recent, c]), 3) for c in inputs}
+    limits = past.max().round(3).to_dict()
+    fired, quarters = quarters_flagged(past, "2018")
     accuracy = round(float(((model.predict_proba(x[recent])[:, 1] >= 0.5) == (y > 0)[recent]).mean()), 3)
     report = {"model": name, "trained_through": "2025", "recent_days": RECENT_DAYS, "shift": shifts}
-    report |= verdict(shifts, accuracy)
+    report |= {"limit": limits, "past_quarters": quarters, "past_quarters_flagged": fired}
+    report |= verdict(shifts, limits, accuracy)
     (ROOT / "reports/monitor.json").write_text(json.dumps(report, indent=1) + "\n")
     print(json.dumps(report, indent=1))

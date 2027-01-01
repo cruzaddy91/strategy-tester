@@ -1,0 +1,36 @@
+{
+ "model": "logistic_regression",
+ "trained_through": "2025",
+ "recent_days": 90,
+ "shift": {
+  "return_1h": 0.013,
+  "return_4h": 0.019,
+  "return_12h": 0.05,
+  "return_24h": 0.083,
+  "return_72h": 0.328,
+  "return_168h": 1.139,
+  "above_10d_average": 0.885,
+  "above_50d_average": 2.078,
+  "volatility_change": 0.012,
+  "volatility": 0.466,
+  "volume_change": 0.037
+ },
+ "limit": {
+  "return_1h": 0.052,
+  "return_4h": 0.071,
+  "return_12h": 0.107,
+  "return_24h": 0.162,
+  "return_72h": 0.407,
+  "return_168h": 1.248,
+  "above_10d_average": 1.029,
+  "above_50d_average": 4.61,
+  "volatility_change": 0.384,
+  "volatility": 5.593,
+  "volume_change": 0.266
+ },
+ "past_quarters": 32,
+ "past_quarters_flagged": 5,
+ "shifted_inputs": [],
+ "accuracy": 0.51,
+ "retrain": false
+}
